@@ -46,7 +46,7 @@ npx playwright install
 
 ### 2. 配置公众号
 
-编辑 `config/companies.json`，填入目标公众号的 `profileUrl`：
+编辑 `config/companies.json`，填入各公众号的历史页面 `profileUrl`（即 `mp.weixin.qq.com/mp/profile_ext?action=home&__biz=xxxxx`）：
 
 ```json
 [
@@ -57,7 +57,7 @@ npx playwright install
 ]
 ```
 
-> 系统会通过**伪装成微信内置浏览器**（iPhone UA + 移动端视口 + Touch 事件）来访问公众号历史页，从而绕过"请在微信客户端打开链接"的限制。
+> 抓取基于公众号运营后台登录态（`storage/state.json`），需先执行 `npm run login` 扫码登录。
 
 ### 3. 配置 AI
 

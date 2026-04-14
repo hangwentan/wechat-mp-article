@@ -31,7 +31,7 @@ function loadCompanies() {
     throw new Error(`配置文件不存在: ${COMPANIES_CONFIG_PATH}`);
   }
   const data = fs.readFileSync(COMPANIES_CONFIG_PATH, 'utf-8');
-  return JSON.parse(data);
+  return JSON.parse(data).filter(c => c.profileUrl);
 }
 
 function getLatestRawFile(companyName) {
@@ -52,13 +52,13 @@ function getLatestRawFile(companyName) {
 async function runCrawl() {
   log('========== 步骤 1: 抓取公众号文章 ==========');
 
-  const companies = loadCompanies();
-  if (companies.length === 0) {
-    throw new Error('没有配置目标公众号，请检查 config/companies.json');
+  if (!fs.existsSync(STORAGE_STATE_PATH)) {
+    throw new Error('登录态文件不存在，请先运行: npm run login');
   }
 
-  if (!fs.existsSync(STORAGE_STATE_PATH)) {
-    log('提示: 未找到登录态文件，若配置了 profileUrl 请先运行 npm run login');
+  const companies = loadCompanies();
+  if (companies.length === 0) {
+    throw new Error('没有配置有效的公众号 profileUrl，请检查 config/companies.json');
   }
 
   const browser = await chromium.launch({ headless: false });

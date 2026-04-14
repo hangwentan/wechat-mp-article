@@ -224,19 +224,14 @@ async function extractArticleContent(page, url) {
 
 // ==================== 核心抓取逻辑 ====================
 
-// 微信内置浏览器 UA（iPhone 示例）
-const WECHAT_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.38(0x1800262a) NetType/WIFI Language/zh_CN';
+async function crawlCompany(browser, company, maxArticles = 5) {
+  if (!company.profileUrl) {
+    log(`跳过 ${company.name}，未配置 profileUrl`);
+    return { company: company.name, articles: [], filepath: null };
+  }
 
-async function crawlByProfile(browser, company, maxArticles = 5) {
-  log(`通过 profile_ext 抓取: ${company.name}`);
+  log(`开始抓取: ${company.name}`);
   const context = await browser.newContext({
-    userAgent: WECHAT_UA,
-    viewport: { width: 375, height: 812 },
-    deviceScaleFactor: 3,
-    isMobile: true,
-    hasTouch: true,
-    locale: 'zh-CN',
-    timezoneId: 'Asia/Shanghai',
     storageState: fs.existsSync(STORAGE_STATE_PATH) ? STORAGE_STATE_PATH : undefined
   });
   const page = await context.newPage();
@@ -309,23 +304,20 @@ async function crawlByProfile(browser, company, maxArticles = 5) {
   }
 }
 
-async function crawlCompany(browser, company, maxArticles = 5) {
-  if (!company.profileUrl) {
-    log(`跳过 ${company.name}，未配置 profileUrl`);
-    return { company: company.name, articles: [], filepath: null };
-  }
-  return await crawlByProfile(browser, company, maxArticles);
-}
-
 // ==================== 主入口 ====================
 
 async function main() {
-  const activeCompanies = COMPANIES;
+  const activeCompanies = COMPANIES.filter(c => c.profileUrl);
   if (activeCompanies.length === 0) {
     console.log('========================================');
-    console.log('请在 config/companies.json 中配置目标公众号');
+    console.log('请在 config/companies.json 中配置各公司的 profileUrl 后再运行');
+    console.log('格式: https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=xxxxx');
     console.log('========================================');
     return;
+  }
+
+  if (!fs.existsSync(STORAGE_STATE_PATH)) {
+    console.warn(`警告: 未找到登录态文件 ${STORAGE_STATE_PATH}，请先运行 login.js 扫码登录`);
   }
 
   const browser = await chromium.launch({ headless: false });
