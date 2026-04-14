@@ -1,0 +1,27 @@
+{
+  "name": "trust-intelligence-system",
+  "version": "1.0.0",
+  "description": "信托行业公众号情报分析系统",
+  "main": "main.js",
+  "scripts": {
+    "login": "node crawler/login.js",
+    "crawl": "node crawler/crawl.js",
+    "start": "node main.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "wechat",
+    "crawler",
+    "ai",
+    "trust",
+    "intelligence"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "playwright": "^1.59.1"
+  }
+}
